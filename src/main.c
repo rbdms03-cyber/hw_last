@@ -3,7 +3,7 @@
 #include "linear_search.h"
 
 int main(void) {
-    int cards[10] = {
+    int cards[11] = {
         10482731, 20563842, 30917452,
         41258361, 52819473, 63172845,
         74519382, 85620419, 92736105,
@@ -34,9 +34,19 @@ int main(void) {
     }
 
     // 삽입 테스트
-    if (linear_insert(cards, &size, 10, 77777777)) {
-        printf("Insert success: 77777777\n");
-    }
+printf("Before insert: size = %d\n", size);
+
+int insert_result = linear_insert(cards, &size, 11, 77777777);
+
+printf("Insert result: %d\n", insert_result);
+printf("After insert: size = %d\n", size);
+
+if (insert_result) {
+    printf("Insert success: 77777777\n");
+} else {
+    printf("Insert failed\n");
+}
+
 
     // 삭제 테스트
     if (linear_delete(cards, &size, 10482731)) {

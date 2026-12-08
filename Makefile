@@ -42,10 +42,10 @@ debug: src/main.debug.out
 #   %.debug.out  디버그용 (VS Code의 "C 디버그 (현재 파일)"이 부른다)
 # 명시 규칙(tests/test_sort.out 등)이 있으면 그쪽이 우선한다.
 %.out: %.c
-	$(CC) $(CFLAGS) -I$(@D) -o $@ $(wildcard $(@D)/*.c)
+	$(CC) $(CFLAGS) -I$(@D) -I/work/include -o $@ $(wildcard $(@D)/*.c)
 
 %.debug.out: %.c
-	$(CC) $(DEBUGFLAGS) -I$(@D) -o $@ $(wildcard $(@D)/*.c)
+	$(CC) $(DEBUGFLAGS) -I$(@D) -I/work/include -o $@ $(wildcard $(@D)/*.c)
 
 tests/test_sort.out: tests/test_sort.c src/sort.c src/sort.h
 	$(CC) $(CFLAGS) -Isrc -o $@ tests/test_sort.c src/sort.c
