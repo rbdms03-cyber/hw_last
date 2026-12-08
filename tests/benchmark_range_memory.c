@@ -114,48 +114,61 @@ void run_benchmark(int size, int *data) {
     int range_start = MIN_CARD_ID + size / 2;
     int range_end = range_start + RANGE_COUNT - 1;
 
+
+    double linear_total = 0.0;
+    double hash_total = 0.0;
+    double bplus_total = 0.0;
+
     volatile long long checksum = 0;
 
     clock_t start, end;
 
-    // Linear Search 범위 검색
-    start = clock();
+    // 5회 반복 측정
+    for (int round = 0; round < BENCHMARK_ROUNDS; round++) {
 
-    for (int i = 0; i < RANGE_REPEATS; i++) {
-        checksum += linear_range_search(
-            linear_data, size, range_start, range_end
-        );
+        // Linear Search 범위 검색
+        start = clock();
+
+        for (int i = 0; i < RANGE_REPEATS; i++) {
+            checksum += linear_range_search(
+                linear_data, size, range_start, range_end
+            );
+        }
+
+        end = clock();
+        linear_total += elapsed_time(start, end);
+
+        // Hash Table 범위 검색
+        start = clock();
+
+        for (int i = 0; i < RANGE_REPEATS; i++) {
+            checksum += hash_table_range_search(
+                &hash_table, range_start, range_end
+            );
+        }
+
+        end = clock();
+        hash_total += elapsed_time(start, end);
+
+        // B+ Tree 범위 검색
+        start = clock();
+
+        for (int i = 0; i < RANGE_REPEATS; i++) {
+            checksum += bplus_tree_range_search(
+                &bplus_tree, range_start, range_end
+            );
+        }
+
+        end = clock();
+        bplus_total += elapsed_time(start, end);
     }
 
-    end = clock();
+    // 5회 측정 평균 계산
+    double linear_time = linear_total / BENCHMARK_ROUNDS;
+    double hash_time = hash_total / BENCHMARK_ROUNDS;
+    double bplus_time = bplus_total / BENCHMARK_ROUNDS;
 
-    double linear_time = elapsed_time(start, end);
 
-    // Hash Table 범위 검색
-    start = clock();
-
-    for (int i = 0; i < RANGE_REPEATS; i++) {
-        checksum += hash_table_range_search(
-            &hash_table, range_start, range_end
-        );
-    }
-
-    end = clock();
-
-    double hash_time = elapsed_time(start, end);
-
-    // B+ Tree 범위 검색
-    start = clock();
-
-    for (int i = 0; i < RANGE_REPEATS; i++) {
-        checksum += bplus_tree_range_search(
-            &bplus_tree, range_start, range_end
-        );
-    }
-
-    end = clock();
-
-    double bplus_time = elapsed_time(start, end);
 
     // 메모리 사용량 추정
     // Linear Search: 배열에 저장된 ID
@@ -179,7 +192,9 @@ size_t bplus_memory =
     printf("Dataset size: %d\n", size);
     printf("------------------------------------\n");
 
-    printf("[Range Search] (%d repetitions)\n", RANGE_REPEATS);
+    printf("[Range Search] (%d rounds, %d repetitions each)\n",
+       BENCHMARK_ROUNDS, RANGE_REPEATS);
+    printf("Average execution time:\n");
     printf("Linear Search: %.6f sec\n", linear_time);
     printf("Hash Table:    %.6f sec\n", hash_time);
     printf("B+ Tree:       %.6f sec\n", bplus_time);
@@ -190,6 +205,27 @@ size_t bplus_memory =
     printf("B+ Tree:       %zu bytes\n", bplus_memory);
     printf("B+ Tree nodes: %zu\n", bplus_node_count);
 
+    // 측정 결과를 CSV 파일에 추가
+    FILE *csv = fopen("data/range_memory.csv", "a");
+
+    if (csv == NULL) {
+        printf("CSV file write failed\n");
+    } else {
+        fprintf(csv,
+            "%d,%.9f,%.9f,%.9f,%zu,%zu,%zu,%zu\n",
+            size,
+            linear_time,
+            hash_time,
+            bplus_time,
+            linear_memory,
+            hash_memory,
+            bplus_memory,
+            bplus_node_count
+        );
+
+        fclose(csv);
+    }
+
     printf("Range checksum: %lld\n", checksum);
 
     bplus_tree_free(&bplus_tree);
@@ -199,6 +235,19 @@ size_t bplus_memory =
 
 int main(void) {
     srand(2026);
+        FILE *csv = fopen("data/range_memory.csv", "w");
+
+    if (csv == NULL) {
+        printf("CSV file creation failed\n");
+        return 1;
+    }
+
+    fprintf(csv,
+        "dataset_size,linear_range,hash_range,bplus_range,"
+        "linear_memory,hash_memory,bplus_memory,bplus_nodes\n"
+    );
+
+    fclose(csv);
 
     printf("====================================\n");
     printf(" Range Search / Memory Benchmark\n");

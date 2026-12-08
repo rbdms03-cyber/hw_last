@@ -10,6 +10,7 @@
 #define MIN_CARD_ID 10000000
 #define NEW_CARD_ID 50000000
 #define TEST_COUNT 100
+#define BENCHMARK_ROUNDS 5
 
 #define DATASET_COUNT 4
 
@@ -67,8 +68,12 @@ int *generate_data(int size) {
     return data;
 }
 
-void run_linear_test(int size, int *data) {
-    int *arr = malloc(sizeof(int) * (size + TEST_COUNT));
+void run_linear_test(
+    int size,
+    int *data,
+    double *insert_result,
+    double *delete_result
+) {int *arr = malloc(sizeof(int) * (size + TEST_COUNT));
 
     if (arr == NULL) {
         printf("Linear allocation failed\n");
@@ -95,6 +100,7 @@ void run_linear_test(int size, int *data) {
     clock_t end = clock();
 
     double insert_time = elapsed_time(start, end);
+    *insert_result = insert_time;
 
     start = clock();
 
@@ -109,6 +115,7 @@ void run_linear_test(int size, int *data) {
     end = clock();
 
     double delete_time = elapsed_time(start, end);
+    *delete_result = delete_time;
 
     printf("Linear Search:\n");
     printf("  Insert: %.6f sec\n", insert_time);
@@ -117,8 +124,12 @@ void run_linear_test(int size, int *data) {
     free(arr);
 }
 
-void run_hash_test(int size, int *data) {
-    HashTable table;
+void run_hash_test(
+    int size,
+    int *data,
+    double *insert_result,
+    double *delete_result
+) {HashTable table;
 
     if (!hash_table_init(&table, 17)) {
         printf("Hash Table initialization failed\n");
@@ -142,6 +153,7 @@ void run_hash_test(int size, int *data) {
     clock_t end = clock();
 
     double insert_time = elapsed_time(start, end);
+    *insert_result = insert_time;
 
     start = clock();
 
@@ -152,6 +164,7 @@ void run_hash_test(int size, int *data) {
     end = clock();
 
     double delete_time = elapsed_time(start, end);
+    *delete_result = delete_time;
 
     printf("Hash Table:\n");
     printf("  Insert: %.6f sec\n", insert_time);
@@ -160,7 +173,12 @@ void run_hash_test(int size, int *data) {
     hash_table_free(&table);
 }
 
-void run_bplus_test(int size, int *data) {
+void run_bplus_test(
+    int size,
+    int *data,
+    double *insert_result,
+    double *delete_result
+) {
     BPlusTree tree;
     bplus_tree_init(&tree);
 
@@ -181,6 +199,7 @@ void run_bplus_test(int size, int *data) {
     clock_t end = clock();
 
     double insert_time = elapsed_time(start, end);
+    *insert_result = insert_time;
 
     start = clock();
 
@@ -191,6 +210,7 @@ void run_bplus_test(int size, int *data) {
     end = clock();
 
     double delete_time = elapsed_time(start, end);
+    *delete_result = delete_time;
 
     printf("B+ Tree:\n");
     printf("  Insert: %.6f sec\n", insert_time);
@@ -199,14 +219,32 @@ void run_bplus_test(int size, int *data) {
     bplus_tree_free(&tree);
 }
 
+
 int main(void) {
     srand(2026);
+
+    // CSV 파일 생성 및 제목 행 작성
+    FILE *csv = fopen("data/insert_delete.csv", "w");
+
+    if (csv == NULL) {
+        printf("CSV file creation failed\n");
+        return 1;
+    }
+
+    fprintf(csv,
+        "dataset_size,"
+        "linear_insert,hash_insert,bplus_insert,"
+        "linear_delete,hash_delete,bplus_delete\n"
+    );
+
+    fclose(csv);
 
     printf("====================================\n");
     printf(" Insert / Delete Benchmark\n");
     printf("====================================\n");
 
     printf("Operation count: %d\n", TEST_COUNT);
+    printf("Benchmark rounds: %d\n", BENCHMARK_ROUNDS);
 
     for (int d = 0; d < DATASET_COUNT; d++) {
         int size = DATA_SIZES[d];
@@ -218,14 +256,115 @@ int main(void) {
             return 1;
         }
 
+        // 5회 측정 결과를 누적할 변수
+        double linear_insert_total = 0.0;
+        double hash_insert_total = 0.0;
+        double bplus_insert_total = 0.0;
+
+        double linear_delete_total = 0.0;
+        double hash_delete_total = 0.0;
+        double bplus_delete_total = 0.0;
+
         printf("\n------------------------------------\n");
         printf("Dataset size: %d\n", size);
         printf("------------------------------------\n");
 
-        run_linear_test(size, data);
-        run_hash_test(size, data);
-        run_bplus_test(size, data);
+        // 5회 반복 측정
+        for (int r = 0; r < BENCHMARK_ROUNDS; r++) {
+            double linear_insert_time = 0.0;
+            double hash_insert_time = 0.0;
+            double bplus_insert_time = 0.0;
 
+            double linear_delete_time = 0.0;
+            double hash_delete_time = 0.0;
+            double bplus_delete_time = 0.0;
+
+            printf("\nRound %d / %d\n",
+                r + 1, BENCHMARK_ROUNDS);
+
+            run_linear_test(
+                size,
+                data,
+                &linear_insert_time,
+                &linear_delete_time
+            );
+
+            run_hash_test(
+                size,
+                data,
+                &hash_insert_time,
+                &hash_delete_time
+            );
+
+            run_bplus_test(
+                size,
+                data,
+                &bplus_insert_time,
+                &bplus_delete_time
+            );
+
+            linear_insert_total += linear_insert_time;
+            hash_insert_total += hash_insert_time;
+            bplus_insert_total += bplus_insert_time;
+
+            linear_delete_total += linear_delete_time;
+            hash_delete_total += hash_delete_time;
+            bplus_delete_total += bplus_delete_time;
+        }
+
+        // 5회 측정 평균 계산
+        double linear_insert_avg =
+            linear_insert_total / BENCHMARK_ROUNDS;
+
+        double hash_insert_avg =
+            hash_insert_total / BENCHMARK_ROUNDS;
+
+        double bplus_insert_avg =
+            bplus_insert_total / BENCHMARK_ROUNDS;
+
+        double linear_delete_avg =
+            linear_delete_total / BENCHMARK_ROUNDS;
+
+        double hash_delete_avg =
+            hash_delete_total / BENCHMARK_ROUNDS;
+
+        double bplus_delete_avg =
+            bplus_delete_total / BENCHMARK_ROUNDS;
+
+        printf("\n[Average Result]\n");
+        printf("Linear Search:\n");
+        printf("  Insert: %.9f sec\n", linear_insert_avg);
+        printf("  Delete: %.9f sec\n", linear_delete_avg);
+
+        printf("Hash Table:\n");
+        printf("  Insert: %.9f sec\n", hash_insert_avg);
+        printf("  Delete: %.9f sec\n", hash_delete_avg);
+
+        printf("B+ Tree:\n");
+        printf("  Insert: %.9f sec\n", bplus_insert_avg);
+        printf("  Delete: %.9f sec\n", bplus_delete_avg);
+
+        // 평균 결과를 CSV 파일에 저장
+        csv = fopen("data/insert_delete.csv", "a");
+
+        if (csv == NULL) {
+            printf("CSV file write failed\n");
+            free(data);
+            return 1;
+        }
+
+        fprintf(csv,
+            "%d,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f\n",
+            size,
+            linear_insert_avg,
+            hash_insert_avg,
+            bplus_insert_avg,
+            linear_delete_avg,
+            hash_delete_avg,
+            bplus_delete_avg
+        );
+
+        fclose(csv);
         free(data);
     }
 
@@ -235,3 +374,4 @@ int main(void) {
 
     return 0;
 }
+
