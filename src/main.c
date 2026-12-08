@@ -1,17 +1,55 @@
-/* 실행: make run-c */
+
 #include <stdio.h>
-#include "sort.h"
+#include "linear_search.h"
 
 int main(void) {
-    int a[] = {6, 8, 5, 9, 10, 1, 7, 2, 4, 3};
-    int n = (int)(sizeof(a) / sizeof(a[0]));
+    int cards[10] = {
+        10482731, 20563842, 30917452,
+        41258361, 52819473, 63172845,
+        74519382, 85620419, 92736105,
+        13847290
+    };
 
-    bubbleSort(a, n);
+    int size = 10;
+    int target = 52819473;
 
-    printf("sorted:");
-    for (int i = 0; i < n; i++) {
-        printf(" %d", a[i]);
+    printf("=== Linear Search Test ===\n");
+
+    // 검색 테스트
+    int index = linear_search(cards, size, target);
+
+    if (index != -1) {
+        printf("Search success: ID %d found at index %d\n",
+               target, index);
+    } else {
+        printf("Search failed: ID %d not found\n", target);
     }
-    printf("\n");
+
+    // 존재하지 않는 ID 검색
+    target = 11111111;
+    index = linear_search(cards, size, target);
+
+    if (index == -1) {
+        printf("Unsuccessful search test passed\n");
+    }
+
+    // 삽입 테스트
+    if (linear_insert(cards, &size, 10, 77777777)) {
+        printf("Insert success: 77777777\n");
+    }
+
+    // 삭제 테스트
+    if (linear_delete(cards, &size, 10482731)) {
+        printf("Delete success: 10482731\n");
+    }
+
+    // 범위 검색 테스트
+    int count = linear_range_search(
+        cards, size, 20000000, 60000000
+    );
+
+    printf("Range search count: %d\n", count);
+
     return 0;
 }
+
