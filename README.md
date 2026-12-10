@@ -92,8 +92,31 @@ Python과 Matplotlib가 설치되어 있지 않다면 다음 명령어를 실행
 ```bash
 python3 -m pip install matplotlib
 ```
+### 5.2. 실험 입력 데이터 생성 방법
 
-### 5.2. 검색 성능 실험
+실험에서는 별도의 대용량 입력 데이터 파일을 사용하지 않고, 벤치마크 프로그램 내부에서 입력 데이터를 생성하도록 구현하였다.
+
+데이터 생성 코드: 각 벤치마크 C 파일 내부의 데이터 생성 함수
+
+난수 시드: 2026
+
+데이터 크기: 1,000 / 10,000 / 100,000 / 1,000,000개
+
+카드 ID: 8자리 양의 정수
+
+데이터 생성 및 측정 프로그램:
+
+tests/benchmark.c
+
+tests/benchmark_insert_delete.c
+
+tests/benchmark_range_memory.c
+
+각 벤치마크 프로그램을 실행하면 실험에 필요한 데이터가 생성되며, 측정 결과는 data/ 디렉터리의 CSV 파일에 저장된다.
+
+따라서 별도의 입력 데이터 파일을 업로드하지 않아도 저장소에 포함된 소스 코드를 통해 실험 데이터를 재생성할 수 있다.
+
+### 5.3. 검색 성능 실험
 
 저장소의 최상위 디렉터리에서 다음 명령어를 실행한다.
 
@@ -106,7 +129,7 @@ src/linear_search.c src/hash_table.c src/bplus_tree.c
 ./tests/benchmark.out
 ```
 
-### 5.3. 삽입 및 삭제 성능 실험
+### 5.4. 삽입 및 삭제 성능 실험
 
 ```bash
 cc -std=c17 -Wall -Wextra -O2 -Iinclude \
@@ -117,7 +140,7 @@ src/linear_search.c src/hash_table.c src/bplus_tree.c
 ./tests/benchmark_insert_delete.out
 ```
 
-### 5.4. 범위 검색 및 메모리 사용량 실험
+### 5.5. 범위 검색 및 메모리 사용량 실험
 
 ```bash
 cc -std=c17 -Wall -Wextra -O2 -Iinclude \
@@ -128,7 +151,7 @@ src/linear_search.c src/hash_table.c src/bplus_tree.c
 ./tests/benchmark_range_memory.out
 ```
 
-### 5.5. 그래프 생성
+### 5.6. 그래프 생성
 
 세 가지 벤치마크를 실행하여 CSV 결과 파일을 생성한 뒤 다음 명령어를 실행한다.
 
