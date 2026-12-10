@@ -1,209 +1,189 @@
-# algorithm-env
+# 기숙사 출입 카드 인증을 위한 자료구조 성능 비교 실험
 
-2026-2 **고급알고리즘**(SIT2001-01)의 **실습 환경 template**입니다.
-컴파일러와 Python이 들어 있는 컨테이너, `src`/`tests` 뼈대, 그리고 그것이
-실제로 도는지 보여 주는 정렬 예제 하나가 들어 있습니다.
+## 1. 프로젝트 소개
 
-- 강의 자료: [lec-algorithm.github.io/lecture](https://lec-algorithm.github.io/lecture/)
-- 강의 예제 코드: [lec-algorithm/algorithm-code](https://github.com/lec-algorithm/algorithm-code)
-- 시각화 자료: [lec-algorithm/algorithm-viz](https://github.com/lec-algorithm/algorithm-viz)
+이 프로젝트는 기숙사 출입 카드 인증 시스템을 가정하여 세 가지 자료구조의 데이터 검색 및 관리 성능을 비교하는 실험이다.
 
-## 언제 쓰나
+기숙사 출입 시스템에서는 카드 ID를 이용해 사용자의 출입 권한을 확인해야 한다. 이때 데이터의 저장 및 검색 방식에 따라 처리 속도와 메모리 사용량이 달라질 수 있다.
 
-이 저장소는 **새 저장소의 출발점**입니다. 상단의 **Use this template**을 눌러
-자기 계정에 사본을 만들고 거기서 작업하세요.
+본 실험에서는 다음 세 가지 자료구조를 C 언어로 구현하고, 동일한 데이터와 조건에서 성능을 비교하였다.
 
-- **과제**를 낼 때
-- **개인프로젝트**를 시작할 때 (수업계획서상 GitHub 저장소 제출이 필수입니다)
-- 알고리즘 코드를 돌려 볼 환경이 필요할 때
+- **Linear Search (선형 탐색)**
+- **Hash Table (해시 테이블, Separate Chaining)**
+- **B+ Tree (B+ 트리)**
 
-수업에서 다루는 예제 코드는 여기가 아니라 `algorithm-code`에 있습니다.
-그쪽은 매주 새 주제가 추가되므로, 복사하지 말고 저장소에서 바로 Codespace를
-만들거나 클론해서 `git pull`로 받으세요.
+## 2. 비교 대상
 
-## 준비물
+| 자료구조 | 구현 방식 | 주요 특징 |
+|---|---|---|
+| Linear Search | 배열을 처음부터 순차적으로 탐색 | 구현이 간단하지만 데이터가 많아질수록 검색 시간이 증가 |
+| Hash Table | Separate Chaining 방식의 충돌 처리 및 동적 크기 조정 | 평균적으로 빠른 검색 가능 |
+| B+ Tree | 차수 32의 B+ 트리와 연결된 리프 노드 | 정렬된 데이터 관리와 범위 검색에 적합 |
 
-**GitHub 계정 하나면 됩니다.** 로컬에서 돌리려면 Git과 Docker가 필요합니다.
-컴파일러와 Python은 컨테이너 이미지 안에 들어 있어 따로 설치하지 않습니다.
+## 3. 실험 환경 및 조건
 
-## 시작하기 (권장): Codespaces
+- **프로그래밍 언어:** C (C17)
+- **컴파일러:** GCC
+- **컴파일 옵션:** `-std=c17 -Wall -Wextra -O2`
+- **난수 시드:** 2026
+- **데이터 크기:** 1,000 / 10,000 / 100,000 / 1,000,000개
+- **측정 횟수:** 각 실험 5회 반복 후 평균값 사용
+- **측정 시간:** C 언어의 `clock()` 함수 사용
 
-1. 이 저장소 상단의 **Use this template** → **Create a new repository**
-2. 저장소 이름을 정합니다 (예: `algorithms-hw1`, `my-algorithm-project`)
-3. 만들어진 **내 저장소**에서 **Code** → **Codespaces** 탭
-4. **Create codespace on main**
+### 측정 항목
 
-잠시 기다리면 브라우저에 VS Code가 뜹니다. **그 터미널이 곧 컨테이너 안**이므로
-바로 아래 [돌려보기](#돌려보기)로 넘어가면 됩니다.
+1. 성공 검색 시간: 존재하는 카드 ID 검색
+2. 실패 검색 시간: 존재하지 않는 카드 ID 검색
+3. 삽입 시간: 새로운 카드 ID 삽입
+4. 삭제 시간: 기존 카드 ID 삭제
+5. 범위 검색 시간: 지정된 범위에 포함되는 카드 ID 검색
+6. 메모리 사용량: 각 자료구조가 사용하는 메모리 크기 추정
 
-## 로컬에서 하기
+각 자료구조는 동일한 데이터와 검색 조건을 사용하여 비교하였다.
 
-위와 같이 **내 저장소를 먼저 만든 뒤** 그것을 클론합니다.
+## 4. 프로젝트 구조
 
-```sh
-git clone https://github.com/<본인 계정>/<내 저장소>.git
-cd <내 저장소>
-docker compose up -d
-docker compose exec lab bash
-```
-
-처음 한 번은 이미지를 받느라 몇 분 걸립니다. 이후에는 몇 초면 뜹니다.
-**이후 모든 `docker compose` 명령은 이 폴더에서 칩니다.**
-
-VS Code를 쓴다면 Dev Containers 확장의 **Reopen in Container**를 골라도
-됩니다. Codespaces와 같은 설정을 씁니다.
-
-## 돌려보기
-
-컨테이너 안에서 `make` 한 단어면 됩니다.
-
-- 실행
-
-```sh
-make run
-```
-
-- 결과
-
-```console
-sorted: 1 2 3 4 5 6 7 8 9 10
-sorted: 1 2 3 4 5 6 7 8 9 10
-```
-
-C와 Python 두 구현이 같은 결과를 냅니다.
-
-## 테스트
-
-- 실행
-
-```sh
-make test
-```
-
-- 결과
-
-```console
-ok    섞인 배열
-ok    이미 정렬된 배열
-ok    역순 배열
-ok    중복이 있는 배열
-ok    원소 하나
-ok    빈 배열
-
-6 checks, 0 failures
-...
-Ran 7 tests in 0.001s
-
-OK
-```
-
-테스트가 하나라도 실패하면 `make`가 0이 아닌 코드로 끝납니다. 과제를 내기
-전에 이 명령이 통과하는지 확인하세요.
-
-| 명령 | 하는 일 |
-| --- | --- |
-| `make run` | 예제 실행 (C · Python) |
-| `make test` | 유닛 테스트 (C · Python) |
-| `make run-c` · `make run-py` | 한쪽만 실행 |
-| `make test-c` · `make test-py` | 한쪽만 테스트 |
-| `make debug` | 디버그 심볼을 넣어 빌드 |
-| `make clean` | 빌드 산출물 정리 |
-
-## VS Code에서 실행·디버그
-
-Codespaces나 Dev Containers로 열었다면 편집기에서 바로 됩니다.
-
-| 하고 싶은 것 | 방법 |
-| --- | --- |
-| 파일 하나 실행 | 편집기 오른쪽 위 **▶ 버튼** (Code Runner) |
-| 전체 실행 | `Cmd/Ctrl + Shift + B` (기본 빌드 작업이 `make run`) |
-| 테스트 | 명령 팔레트 → **Tasks: Run Test Task** |
-| C 디버그 | `F5` → **C 디버그 (현재 파일)** |
-| Python 디버그 | `F5` → **Python 디버그 (현재 파일)** |
-
-`F5`를 누르면 빌드가 먼저 돌아 심볼이 있는 바이너리를 만들고 디버거가
-붙습니다. 중단점을 걸고 변수를 들여다볼 수 있습니다.
-
-### 파일 하나만 실행·디버그하기
-
-**C 디버그 (현재 파일)**은 열려 있는 `.c` 파일을 그대로 디버깅합니다. 폴더가
-늘어나도 구성을 새로 만들 필요가 없습니다.
-
-같은 폴더의 `.c`를 함께 링크하므로, 구현이 옆 파일에 있어도 됩니다. 대신
-**한 폴더에 `main`은 하나만** 두세요.
-
-터미널에서 직접 부를 수도 있습니다.
-
-```sh
-make src/main.debug.out && ./src/main.debug.out
-```
-
-### ▶ 버튼에 대해
-
-편집기 오른쪽 위의 ▶ 버튼은 **Code Runner** 확장이 제공합니다. C든 Python이든
-열려 있는 파일을 그대로 실행합니다.
-
-두 확장이 각각 ▶ 버튼을 내놓으면 헷갈리므로, C/C++ 확장 쪽은 꺼 두었습니다
-(`C_Cpp.debugShortcut`). 그쪽 버튼은 **파일 하나만** 컴파일해서 이런 오류를
-냅니다.
-
-```console
-undefined reference to `bubbleSort'
-collect2: error: ld returned 1 exit status
-```
-
-Code Runner도 기본 설정 그대로면 같은 문제가 나고, Python은 이미지에 없는
-`python`을 찾습니다. 그래서 `.vscode/settings.json`에서 두 가지를 고쳐
-두었습니다.
-
-- C는 `Makefile`의 `%.out` 규칙을 거쳐 **같은 폴더의 `.c`를 함께** 빌드합니다
-- Python은 `python3`로 실행합니다
-- 출력 패널이 아니라 **터미널**에서 돌립니다. 그래야 `scanf`나 `input()`이 멈추지 않습니다
-
-## 저장소 구조
-
-```plaintext
-algorithm-env/
-├── .devcontainer/devcontainer.json  # Codespaces · Dev Containers 설정
-├── compose.yml                      # 실습 컨테이너 (서비스 이름: lab)
-├── Dockerfile                       # gcc · gdb · make · python3 · git
-├── .vscode/                         # 빌드·디버그 설정 (F5, Cmd+Shift+B)
-├── Makefile                         # run · test · debug · clean
+```text
+.
+├── include/
+│   ├── linear_search.h
+│   ├── hash_table.h
+│   └── bplus_tree.h
+│
 ├── src/
-│   ├── sort.h · sort.c              # C 구현
-│   ├── main.c                       # C 실행 예제
-│   ├── sort.py                      # Python 구현
-│   └── main.py                      # Python 실행 예제
-└── tests/
-    ├── test_sort.c                  # C 유닛 테스트 (표준 C만 사용)
-    └── test_sort.py                 # Python 유닛 테스트 (unittest)
+│   ├── linear_search.c
+│   ├── hash_table.c
+│   └── bplus_tree.c
+│
+├── tests/
+│   ├── benchmark.c
+│   ├── benchmark_insert_delete.c
+│   ├── benchmark_range_memory.c
+│   ├── test_hash_table.c
+│   ├── test_hash_table_resize.c
+│   ├── test_bplus_tree.c
+│   ├── test_bplus_tree_delete.c
+│   └── test_bplus_tree_random.c
+│
+├── data/
+│   ├── search.csv
+│   ├── insert_delete.csv
+│   ├── range_memory.csv
+│   └── graphs/
+│       ├── search_success.png
+│       ├── search_failure.png
+│       ├── insert_time.png
+│       ├── delete_time.png
+│       ├── range_search.png
+│       └── memory_usage.png
+│
+└── scripts/
+    └── plot_results.py
 ```
 
-## 규약
+## 5. 실행 방법
 
-- **실행 파일은 `*.out`으로 만듭니다.** `.gitignore`가 `*.out`만 걸러내므로,
-  컨테이너에서 컴파일한 Linux 바이너리가 커밋에 섞이지 않습니다.
-- **외부 라이브러리를 쓰지 않습니다.** C는 표준 라이브러리만, Python은 표준
-  모듈만 씁니다. C 테스트도 프레임워크 없이 `assert` 수준으로 직접 씁니다.
-- **C와 Python은 같은 알고리즘을 같은 이름의 함수로 구현합니다.** 언어 차이가
-  알고리즘 차이로 보이지 않게 합니다.
-- 파일명은 각 언어의 관례를 따릅니다. C는 camelCase(`bubbleSort`), Python은
-  snake_case(`bubble_sort`)입니다.
+### 5.1. 개발 환경 준비
 
-## 자기 코드로 바꾸기
+GitHub Codespaces 또는 GCC가 설치된 Linux 환경에서 저장소를 실행한다.
 
-`src`의 버블 정렬은 환경이 도는지 보여 주는 예제일 뿐입니다. 지우고 자기
-코드를 넣으세요. `tests`도 마찬가지입니다. 뼈대(`Makefile`, `src`, `tests`,
-컨테이너 설정)만 남기면 됩니다.
+Python과 Matplotlib가 설치되어 있지 않다면 다음 명령어를 실행한다.
 
-## 변경 기록
-
-버전과 변경 내역은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
-
-## 정리
-
-```sh
-docker compose down
+```bash
+python3 -m pip install matplotlib
 ```
 
-컨테이너를 지워도 코드는 그대로 남습니다.
+### 5.2. 검색 성능 실험
+
+저장소의 최상위 디렉터리에서 다음 명령어를 실행한다.
+
+```bash
+cc -std=c17 -Wall -Wextra -O2 -Iinclude \
+-o tests/benchmark.out \
+tests/benchmark.c \
+src/linear_search.c src/hash_table.c src/bplus_tree.c
+
+./tests/benchmark.out
+```
+
+### 5.3. 삽입 및 삭제 성능 실험
+
+```bash
+cc -std=c17 -Wall -Wextra -O2 -Iinclude \
+-o tests/benchmark_insert_delete.out \
+tests/benchmark_insert_delete.c \
+src/linear_search.c src/hash_table.c src/bplus_tree.c
+
+./tests/benchmark_insert_delete.out
+```
+
+### 5.4. 범위 검색 및 메모리 사용량 실험
+
+```bash
+cc -std=c17 -Wall -Wextra -O2 -Iinclude \
+-o tests/benchmark_range_memory.out \
+tests/benchmark_range_memory.c \
+src/linear_search.c src/hash_table.c src/bplus_tree.c
+
+./tests/benchmark_range_memory.out
+```
+
+### 5.5. 그래프 생성
+
+세 가지 벤치마크를 실행하여 CSV 결과 파일을 생성한 뒤 다음 명령어를 실행한다.
+
+```bash
+python3 scripts/plot_results.py
+```
+
+생성된 그래프는 `data/graphs/` 디렉터리에 저장된다.
+
+> 주의: 벤치마크 프로그램을 다시 실행하면 기존 CSV 결과 파일이 새 측정 결과로 덮어써질 수 있다. 기존 실험 결과를 보존하려면 실행 전에 CSV 파일을 별도로 백업하는 것이 좋다.
+
+## 6. 실험 결과 파일
+
+실험 결과는 CSV 파일로 저장하며, 이를 바탕으로 총 6개의 그래프를 생성한다.
+
+| 파일 | 내용 |
+|---|---|
+| `data/search.csv` | 성공 검색 및 실패 검색 시간 |
+| `data/insert_delete.csv` | 삽입 및 삭제 시간 |
+| `data/range_memory.csv` | 범위 검색 시간 및 메모리 사용량 |
+
+### 생성 그래프
+
+- `search_success.png`: 성공 검색 성능 비교
+- `search_failure.png`: 실패 검색 성능 비교
+- `insert_time.png`: 삽입 성능 비교
+- `delete_time.png`: 삭제 성능 비교
+- `range_search.png`: 범위 검색 성능 비교
+- `memory_usage.png`: 메모리 사용량 비교
+
+## 7. 주요 구현 특징
+
+### Linear Search
+- 배열을 이용한 순차 탐색
+- 별도의 인덱스 구조 없이 데이터 관리
+
+### Hash Table
+- Separate Chaining 방식으로 해시 충돌 처리
+- 해시 함수로 카드 ID를 테이블 용량으로 나눈 나머지 사용
+- 적재율이 0.75를 초과하면 테이블 크기를 확장하는 동적 리사이징 구현
+
+### B+ Tree
+- 차수 32로 구현
+- 내부 노드와 리프 노드를 구분하여 데이터 관리
+- 리프 노드 간 연결을 통해 범위 검색 지원
+- 삽입, 삭제, 노드 분할 및 병합 구현
+
+## 8. 참고 사항
+
+- 본 실험은 기숙사 출입 카드 인증 상황을 가정한 자료구조 성능 비교 실험이다.
+- 실험에 사용하는 카드 ID 데이터는 벤치마크 코드 내부에서 생성한다.
+- CSV 파일은 벤치마크 실행 결과를 저장한 파일이다.
+- 측정 결과는 실행 환경과 시스템 상태에 따라 달라질 수 있다.
+- 매우 짧은 실행 시간은 측정 오차 및 시스템 환경의 영향을 받을 수 있다.
+
+## 9. 목적
+
+본 실험의 목적은 자료구조별 시간 복잡도와 공간 복잡도를 실제 측정 결과와 비교하고, 각 자료구조가 기숙사 출입 카드 인증 시스템과 같은 데이터 관리 상황에서 어떤 장단점을 가지는지 분석하는 것이다.
