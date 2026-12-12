@@ -10,6 +10,11 @@
 #define MIN_CARD_ID 10000000
 #define NEW_CARD_ID 50000000
 #define TEST_COUNT 100
+
+// 새로 넣을 ID: 저장 키 사이사이(홀수 오프셋)에 흩어진 값
+static int new_id(int i, int size) {
+    return MIN_CARD_ID + 2 * ((i * 7919) % size) + 1;
+}
 #define BENCHMARK_ROUNDS 5
 
 #define DATASET_COUNT 4
@@ -60,7 +65,7 @@ int *generate_data(int size) {
     }
 
     for (int i = 0; i < size; i++) {
-        data[i] = MIN_CARD_ID + i;
+        data[i] = MIN_CARD_ID + 2 * i;  // 저장 키: 짝수 오프셋
     }
 
     shuffle(data, size);
@@ -93,7 +98,7 @@ void run_linear_test(
             arr,
             &current_size,
             size + TEST_COUNT,
-            NEW_CARD_ID + i
+            new_id(i, size)
         );
     }
 
@@ -108,7 +113,7 @@ void run_linear_test(
         linear_delete(
             arr,
             &current_size,
-            NEW_CARD_ID + i
+            new_id(i, size)
         );
     }
 
@@ -147,7 +152,7 @@ void run_hash_test(
     clock_t start = clock();
 
     for (int i = 0; i < TEST_COUNT; i++) {
-        hash_table_insert(&table, NEW_CARD_ID + i);
+        hash_table_insert(&table, new_id(i, size));
     }
 
     clock_t end = clock();
@@ -158,7 +163,7 @@ void run_hash_test(
     start = clock();
 
     for (int i = 0; i < TEST_COUNT; i++) {
-        hash_table_delete(&table, NEW_CARD_ID + i);
+        hash_table_delete(&table, new_id(i, size));
     }
 
     end = clock();
@@ -193,7 +198,7 @@ void run_bplus_test(
     clock_t start = clock();
 
     for (int i = 0; i < TEST_COUNT; i++) {
-        bplus_tree_insert(&tree, NEW_CARD_ID + i);
+        bplus_tree_insert(&tree, new_id(i, size));
     }
 
     clock_t end = clock();
@@ -204,7 +209,7 @@ void run_bplus_test(
     start = clock();
 
     for (int i = 0; i < TEST_COUNT; i++) {
-        bplus_tree_delete(&tree, NEW_CARD_ID + i);
+        bplus_tree_delete(&tree, new_id(i, size));
     }
 
     end = clock();

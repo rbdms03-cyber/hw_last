@@ -9,7 +9,7 @@
 
 #define MIN_CARD_ID 10000000
 #define DATASET_COUNT 4
-#define RANGE_COUNT 100
+#define RANGE_COUNT 200  // ID 구간 폭 200 = 저장 키 100개
 #define RANGE_REPEATS 100
 #define BENCHMARK_ROUNDS 5
 
@@ -61,7 +61,7 @@ int *generate_data(int size) {
     }
 
     for (int i = 0; i < size; i++) {
-        data[i] = MIN_CARD_ID + i;
+        data[i] = MIN_CARD_ID + 2 * i;  // 저장 키: 짝수 오프셋
     }
 
     shuffle(data, size);

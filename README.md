@@ -59,6 +59,7 @@
 │   ├── benchmark.c
 │   ├── benchmark_insert_delete.c
 │   ├── benchmark_range_memory.c
+│   ├── benchmark_skew.c
 │   ├── test_hash_table.c
 │   ├── test_hash_table_resize.c
 │   ├── test_bplus_tree.c
@@ -115,6 +116,12 @@ tests/benchmark_range_memory.c
 각 벤치마크 프로그램을 실행하면 실험에 필요한 데이터가 생성되며, 측정 결과는 data/ 디렉터리의 CSV 파일에 저장된다.
 
 따라서 별도의 입력 데이터 파일을 업로드하지 않아도 저장소에 포함된 소스 코드를 통해 실험 데이터를 재생성할 수 있다.
+
+- 저장 키: MIN_CARD_ID + 2*i (짝수 오프셋)를 섞어서 사용
+- 실패 검색 쿼리: 키 범위 안의 홀수 오프셋(저장되지 않은 값)
+- 삽입·삭제 ID: 홀수 오프셋에 흩어 배치 (new_id)
+- 치우친 입력 실험: tests/benchmark_skew.c (연속 ID vs 1024 간격 ID)
+  실행: cc -std=c17 -O2 -Iinclude -o tests/benchmark_skew.out tests/benchmark_skew.c src/hash_table.c src/bplus_tree.c && ./tests/benchmark_skew.out
 
 ### 5.3. 검색 성능 실험
 

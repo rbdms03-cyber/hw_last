@@ -46,7 +46,7 @@ int *generate_data(int size) {
     }
 
     for (int i = 0; i < size; i++) {
-        data[i] = MIN_CARD_ID + i;
+        data[i] = MIN_CARD_ID + 2 * i;  // 저장 키: 짝수 오프셋
     }
 
     shuffle(data, size);
@@ -339,8 +339,9 @@ int main(void) {
             success_queries[i] =
                 data[rand() % size];
 
+            // 실패 쿼리: 키 범위 안의 홀수 오프셋(저장되지 않은 값)
             failure_queries[i] =
-                MISS_CARD_ID + i;
+                MIN_CARD_ID + 2 * (rand() % size) + 1;
         }
 
         benchmark_search(

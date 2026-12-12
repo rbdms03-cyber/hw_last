@@ -1,0 +1,6 @@
+sequential N=1000    hash=    0.005 us/query  bplus=  0.034 us/query
+stride1024 N=1000    hash=    0.098 us/query  bplus=  0.039 us/query
+sequential N=10000   hash=    0.005 us/query  bplus=  0.046 us/query
+stride1024 N=10000   hash=    1.271 us/query  bplus=  0.041 us/query
+sequential N=100000  hash=    0.009 us/query  bplus=  0.079 us/query
+stride1024 N=100000  hash=    4.681 us/query  bplus=  0.117 us/query
